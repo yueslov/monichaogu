@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { useRoute, RouteProp, useNavigation } from '@react-navigation/native';
 import { useStock } from '../context/StockContext';
-import { PriceChart } from '../components';
+import { PriceChart, OrderBook } from '../components';
 import { COLORS, SPACING, FONT_SIZES } from '../constants/theme';
 
 type RouteParams = {
@@ -29,7 +29,9 @@ export const StockDetailScreen: React.FC = () => {
   const isInWatchlist = state.watchlist.some(w => w.stockCode === route.params.stockCode);
 
   const [tradeType, setTradeType] = useState<'buy' | 'sell'>('buy');
+  const [orderType, setOrderType] = useState<'limit' | 'market'>('limit');
   const [quantity, setQuantity] = useState('');
+  const [price, setPrice] = useState(stock?.price.toString() || '');
 
   if (!stock) {
     return (
@@ -46,14 +48,24 @@ export const StockDetailScreen: React.FC = () => {
       return;
     }
 
-    const total = qty * stock.price;
+    let tradePrice = stock.price;
+    if (orderType === 'limit') {
+      const limitPrice = parseFloat(price);
+      if (isNaN(limitPrice) || limitPrice <= 0) {
+        Alert.alert('提示', '请输入有效的限价');
+        return;
+      }
+      tradePrice = limitPrice;
+    }
+
+    const total = qty * tradePrice;
 
     if (tradeType === 'buy') {
       if (total > state.account.availableCash) {
         Alert.alert('提示', '可用资金不足');
         return;
       }
-      const success = await buyStock(stock.code, qty, stock.price);
+      const success = await buyStock(stock.code, qty, tradePrice);
       if (success) {
         Alert.alert('提示', '买入成功', [
           { text: '确定', onPress: () => navigation.goBack() },
@@ -64,7 +76,7 @@ export const StockDetailScreen: React.FC = () => {
         Alert.alert('提示', '持仓数量不足');
         return;
       }
-      const success = await sellStock(stock.code, qty, stock.price);
+      const success = await sellStock(stock.code, qty, tradePrice);
       if (success) {
         Alert.alert('提示', '卖出成功', [
           { text: '确定', onPress: () => navigation.goBack() },
@@ -91,6 +103,7 @@ export const StockDetailScreen: React.FC = () => {
     >
       <ScrollView style={styles.scrollView}>
         <PriceChart stock={stock} />
+        <OrderBook stock={stock} />
 
         <View style={styles.infoSection}>
           <View style={styles.infoRow}>
@@ -167,6 +180,41 @@ export const StockDetailScreen: React.FC = () => {
             </TouchableOpacity>
           </View>
 
+          {/* 委托类型选择 */}
+          <View style={styles.orderTypeContainer}>
+            <TouchableOpacity
+              style={[styles.orderTypeButton, orderType === 'limit' && styles.orderTypeButtonActive]}
+              onPress={() => setOrderType('limit')}
+            >
+              <Text style={[styles.orderTypeText, orderType === 'limit' && styles.orderTypeTextActive]}>
+                限价单
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.orderTypeButton, orderType === 'market' && styles.orderTypeButtonActive]}
+              onPress={() => setOrderType('market')}
+            >
+              <Text style={[styles.orderTypeText, orderType === 'market' && styles.orderTypeTextActive]}>
+                市价单
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* 价格输入（限价单） */}
+          {orderType === 'limit' && (
+            <View style={styles.inputContainer}>
+              <Text style={styles.inputLabel}>价格</Text>
+              <TextInput
+                style={styles.input}
+                value={price}
+                onChangeText={setPrice}
+                placeholder={`当前价格: ${stock.price.toFixed(2)}`}
+                keyboardType="decimal-pad"
+                placeholderTextColor={COLORS.textTertiary}
+              />
+            </View>
+          )}
+
           <View style={styles.inputContainer}>
             <Text style={styles.inputLabel}>数量 (手)</Text>
             <TextInput
@@ -185,7 +233,7 @@ export const StockDetailScreen: React.FC = () => {
           <View style={styles.totalContainer}>
             <Text style={styles.totalLabel}>预计交易金额</Text>
             <Text style={styles.totalValue}>
-              ¥{(parseInt(quantity || '0', 10) * stock.price).toFixed(2)}
+              ¥{(parseInt(quantity || '0', 10) * (orderType === 'limit' ? parseFloat(price) || stock.price : stock.price)).toFixed(2)}
             </Text>
           </View>
 
@@ -311,6 +359,29 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
   },
   tradeTabTextActive: {
+    color: COLORS.white,
+  },
+  orderTypeContainer: {
+    flexDirection: 'row',
+    marginBottom: SPACING.md,
+  },
+  orderTypeButton: {
+    flex: 1,
+    paddingVertical: SPACING.sm,
+    alignItems: 'center',
+    borderRadius: 8,
+    backgroundColor: COLORS.background,
+    marginHorizontal: SPACING.xs,
+  },
+  orderTypeButtonActive: {
+    backgroundColor: COLORS.primary,
+  },
+  orderTypeText: {
+    fontSize: FONT_SIZES.sm,
+    fontWeight: '500',
+    color: COLORS.textSecondary,
+  },
+  orderTypeTextActive: {
     color: COLORS.white,
   },
   inputContainer: {

@@ -3,3 +3,7 @@ export { StockDetailScreen } from './StockDetailScreen';
 export { TradeScreen } from './TradeScreen';
 export { PositionScreen } from './PositionScreen';
 export { ProfileScreen } from './ProfileScreen';
+export { BankTransferScreen } from './BankTransferScreen';
+export { LoginScreen } from './LoginScreen';
+export { AccountFlowScreen } from './AccountFlowScreen';
+export { ProfitHistoryScreen } from './ProfitHistoryScreen';

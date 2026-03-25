@@ -10,15 +10,21 @@ import {
 import { useStock } from '../context/StockContext';
 import { AccountCard } from '../components';
 import { COLORS, SPACING, FONT_SIZES } from '../constants/theme';
+import { LoginScreen } from './LoginScreen';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigation/AppNavigator';
 
 export const ProfileScreen: React.FC = () => {
   const { state, resetData } = useStock();
   const [showTransactions, setShowTransactions] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const handleReset = () => {
     Alert.alert(
       '重置数据',
-      '确定要重置所有数据吗？将会清空所有持仓、交易记录，自选股，并恢复初始资金10万元。',
+      '确定要重置所有数据吗？将会清空所有持仓、交易记录、自选股，并恢复初始资金10万元。',
       [
         { text: '取消', style: 'cancel' },
         {
@@ -34,6 +40,10 @@ export const ProfileScreen: React.FC = () => {
   };
 
   const completedTransactions = state.transactions.filter(t => t.status === 'completed');
+
+  if (!isLoggedIn) {
+    return <LoginScreen onLoginSuccess={() => setIsLoggedIn(true)} />;
+  }
 
   return (
     <ScrollView style={styles.container}>
@@ -102,14 +112,25 @@ export const ProfileScreen: React.FC = () => {
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>功能</Text>
-        <TouchableOpacity style={styles.menuItem} onPress={handleReset}>
-          <Text style={styles.menuItemText}>重置所有数据</Text>
+        <TouchableOpacity 
+          style={styles.menuItem}
+          onPress={() => navigation.navigate('AccountFlow')}
+        >
+          <Text style={styles.menuItemText}>资金流水</Text>
+          <Text style={styles.menuItemArrow}>›</Text>
+        </TouchableOpacity>
+        <TouchableOpacity 
+          style={styles.menuItem}
+          onPress={() => navigation.navigate('ProfitHistory')}
+        >
+          <Text style={styles.menuItemText}>历史盈亏</Text>
+          <Text style={styles.menuItemArrow}>›</Text>
         </TouchableOpacity>
       </View>
 
       <View style={styles.footer}>
-        <Text style={styles.footerText}>简炒模拟 v1.0.0</Text>
-        <Text style={styles.footerText}>仅供模拟学习，不构成投资建议</Text>
+        <Text style={styles.footerText}>华通证券 v1.0.0</Text>
+        <Text style={styles.footerText}>客户服务热线: 95521</Text>
       </View>
     </ScrollView>
   );
@@ -200,13 +221,20 @@ const styles = StyleSheet.create({
     color: COLORS.textTertiary,
   },
   menuItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     paddingVertical: SPACING.md,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
   },
   menuItemText: {
     fontSize: FONT_SIZES.md,
-    color: COLORS.warning,
+    color: COLORS.text,
+  },
+  menuItemArrow: {
+    fontSize: FONT_SIZES.xl,
+    color: COLORS.textTertiary,
   },
   footer: {
     alignItems: 'center',

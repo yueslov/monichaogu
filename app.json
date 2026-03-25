@@ -1,24 +1,31 @@
 {
   "expo": {
-    "name": "简炒模拟",
+    "name": "华通证券",
     "slug": "stock-simulator",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "splash": {
-      "backgroundColor": "#1a73e8"
+      "backgroundColor": "#c8102e",
+      "image": "./assets/splash.png"
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.stocksimulator.app"
+      "bundleIdentifier": "com.huatongsecurities.app"
     },
     "android": {
-      "package": "com.stocksimulator.app"
+      "package": "com.huatongsecurities.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#c8102e"
+      },
+      "icon": "./assets/icon.png"
     },
     "extra": {
       "eas": {
         "projectId": "34c6ff17-1db5-40bc-888f-444b7f896516"
       }
-    }
+    },
+    "owner": "yueslove"
   }
 }

@@ -1,9 +1,9 @@
 @echo off
 chcp 65001 >nul
-title 简炒模拟 - 环境配置脚本
+title 华通证券 - 环境配置脚本
 
 echo ========================================
-echo    简炒模拟 - 配置 Java 和 Android SDK
+echo    华通证券 - 配置 Java 和 Android SDK
 echo ========================================
 echo.
 echo 此脚本将自动下载并配置:

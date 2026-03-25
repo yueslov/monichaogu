@@ -9,18 +9,24 @@ import {
   TradeScreen,
   PositionScreen,
   ProfileScreen,
+  BankTransferScreen,
+  AccountFlowScreen,
+  ProfitHistoryScreen,
 } from '../screens';
 import { COLORS, FONT_SIZES } from '../constants/theme';
 
 export type RootStackParamList = {
   Main: undefined;
   StockDetail: { stockCode: string };
+  AccountFlow: undefined;
+  ProfitHistory: undefined;
 };
 
 export type TabParamList = {
   Market: undefined;
   Trade: undefined;
   Position: undefined;
+  BankTransfer: undefined;
   Profile: undefined;
 };
 
@@ -63,6 +69,14 @@ const MainTabs: React.FC = () => {
         }}
       />
       <Tab.Screen
+        name="BankTransfer"
+        component={BankTransferScreen}
+        options={{
+          title: '转账',
+          tabBarIcon: ({ focused }) => <TabIcon name="🏦" focused={focused} />,
+        }}
+      />
+      <Tab.Screen
         name="Position"
         component={PositionScreen}
         options={{
@@ -99,13 +113,23 @@ export const AppNavigator: React.FC = () => {
           options={{ headerShown: false }}
         />
         <Stack.Screen
-          name="StockDetail"
-          component={StockDetailScreen}
-          options={({ route }) => ({
-            title: '股票详情',
-          })}
-        />
-      </Stack.Navigator>
+        name="StockDetail"
+        component={StockDetailScreen}
+        options={({ route }) => ({
+          title: '股票详情',
+        })}
+      />
+      <Stack.Screen
+        name="AccountFlow"
+        component={AccountFlowScreen}
+        options={{ title: '资金流水' }}
+      />
+      <Stack.Screen
+        name="ProfitHistory"
+        component={ProfitHistoryScreen}
+        options={{ title: '历史盈亏' }}
+      />
+    </Stack.Navigator>
     </NavigationContainer>
   );
 };

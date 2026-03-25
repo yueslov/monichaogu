@@ -1,4 +1,4 @@
-rootProject.name = '简炒模拟'
+rootProject.name = '华通证券'
 
 dependencyResolutionManagement {
   versionCatalogs {
